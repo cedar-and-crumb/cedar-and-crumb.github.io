@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cedar &amp; Crumb Bakery – Customer Help (Demo)</title>
+<meta name="description" content="Demo customer help site for Cedar &amp; Crumb, a fictional Toronto bakery: hours, menu, FAQ, order problem form and an automated help chat.">
+<style>
+:root{
+  --cream:#fdf6ec; --paper:#fffdf8; --ink:#3b2416; --muted:#5c4636;
+  --crust:#9a3b1f; --crust-dark:#7a2d16; --cedar:#2f5d46; --line:#e2cfb4; --butter:#f6dfa8;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:1.125rem/1.6 Georgia,"Times New Roman",serif}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(2rem,6vw,3.25rem)}
+h2{font-size:clamp(1.6rem,4vw,2.1rem);color:var(--crust-dark)}
+h3{font-size:1.25rem}
+a{color:var(--crust-dark);text-underline-offset:3px}
+:focus-visible{outline:4px solid #1b4fd8;outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:.75rem 1rem;z-index:100}
+.skip:focus{left:0}
+.demo-banner{background:var(--ink);color:#fff;text-align:center;padding:.6rem 1rem;font:600 1rem/1.4 system-ui,sans-serif}
+header.site{background:var(--butter);border-bottom:4px solid var(--crust)}
+.wrap{max-width:1050px;margin:0 auto;padding:0 1.25rem}
+.top{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:space-between;padding:1rem 0}
+.brand{font-size:1.6rem;font-weight:bold;color:var(--ink);text-decoration:none}
+nav ul{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:0;padding:0}
+nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 1rem;border-radius:999px;font:600 1rem system-ui,sans-serif;color:var(--ink);text-decoration:none;background:var(--paper);border:2px solid var(--line)}
+nav a:hover{border-color:var(--crust)}
+
+.hero{padding:2rem 0 2.5rem}
+.hero p{max-width:40rem;font-size:1.25rem}
+main section{padding:2.25rem 0;border-top:2px dashed var(--line)}
+main section:first-of-type{border-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 1.5rem;border:0;border-radius:999px;background:var(--crust);color:#fff;font:700 1.1rem system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--crust-dark)}
+.btn.alt{background:var(--paper);color:var(--ink);border:2px solid var(--crust)}
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);padding:1.25rem 1.5rem}
+.card p{margin:.25rem 0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.5rem 0;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+.menu{list-style:none;margin:0;padding:0;display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.menu li{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);padding:1.25rem 1.5rem}
+.price{display:block;margin-top:.5rem;font:700 1.35rem system-ui,sans-serif;color:var(--cedar)}
+.note{color:var(--muted);font-size:1rem}
+details{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);margin-bottom:.9rem}
+summary{cursor:pointer;min-height:56px;padding:.9rem 1.25rem;font-weight:bold;list-style-position:inside;display:flex;align-items:center}
+details[open] summary{border-bottom:2px dashed var(--line)}
+details p{margin:0;padding:1rem 1.25rem}
+form .field{margin-bottom:1.25rem}
+label{display:block;font:700 1rem system-ui,sans-serif;margin-bottom:.35rem}
+input,select,textarea{width:100%;min-height:52px;padding:.7rem .9rem;font:1.1rem system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid #7a6552;border-radius:12px}
+textarea{min-height:140px;resize:vertical}
+[aria-invalid="true"]{border-color:#b00020;border-width:3px}
+.err{color:#b00020;font:600 1rem system-ui,sans-serif;margin:.35rem 0 0;min-height:1.2em}
+.form-grid{display:grid;gap:0 1.25rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.confirm{margin-top:1.25rem;padding:1rem 1.25rem;background:#e6f2ea;border:2px solid var(--cedar);border-radius:var(--radius)}
+.confirm:empty{display:none}
+footer{background:var(--ink);color:#fff;padding:2rem 0 6rem;margin-top:2rem}
+footer a{color:var(--butter)}
+
+
+/* Help chat */
+#chat-toggle{position:fixed;right:1rem;bottom:1rem;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#chat-panel{position:fixed;right:1rem;bottom:5.5rem;z-index:50;width:min(94vw,390px);max-height:min(78vh,620px);display:flex;flex-direction:column;background:var(--paper);border:3px solid var(--crust);border-radius:var(--radius);box-shadow:0 8px 28px rgba(0,0,0,.35);font-family:system-ui,sans-serif}
+#chat-panel[hidden]{display:none}
+.chat-head{background:var(--crust);color:#fff;padding:.75rem 1rem;border-radius:12px 12px 0 0;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.chat-head h2{color:#fff;font-size:1.15rem;margin:0}
+.chat-head button{min-height:44px;min-width:44px;border:2px solid #fff;background:transparent;color:#fff;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer}
+.chat-disclaimer{margin:0;padding:.6rem 1rem;background:var(--butter);font-size:.95rem;line-height:1.4}
+#chat-log{flex:1;overflow-y:auto;padding:.75rem 1rem;display:flex;flex-direction:column;gap:.6rem;min-height:140px}
+.msg{padding:.6rem .85rem;border-radius:14px;max-width:92%;font-size:1rem;line-height:1.45;white-space:pre-line}
+.msg.bot{background:#f1e6d3;align-self:flex-start}
+.msg.me{background:var(--cedar);color:#fff;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1rem .5rem}
+.chips button{min-height:44px;padding:0 .9rem;border-radius:999px;border:2px solid var(--crust);background:#fff;color:var(--crust-dark);font:600 .95rem system-ui,sans-serif;cursor:pointer}
+.chat-form{display:flex;gap:.5rem;padding:.5rem 1rem}
+.chat-form input{min-height:48px;flex:1;font-size:1rem}
+.chat-form button{min-height:48px;padding:0 1rem;border:0;border-radius:12px;background:var(--crust);color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+.person{margin:0;padding:.7rem 1rem;border-top:2px solid var(--line);background:#e6f2ea;font-size:.98rem;line-height:1.5;border-radius:0 0 12px 12px}
+.person strong{display:block}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="demo-banner">Demo website for a fictional bakery. Phone, email and address are sample details only.</div>
+
+<header class="site">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="#top">🥐 Cedar &amp; Crumb</a>
+      <nav aria-label="Main">
+
+        <ul>
+          <li><a href="#hours">Hours &amp; Location</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#report">Report a Problem</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="hero" id="top">
+      <h1>How can we help?</h1>
+      <p>Find our hours and prices, get quick answers, or tell us about a problem with your order. Fresh bakes for Toronto commuters and students.</p>
+      <p><a class="btn" href="#report">Report an order problem</a></p>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section id="hours" aria-labelledby="hours-h">
+    <h2 id="hours-h">Hours &amp; Location</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Opening hours</h3>
+        <table>
+          <caption class="note" style="text-align:left">Toronto local time</caption>
+          <tbody>
+            <tr><th scope="row">Monday–Friday</th><td>7 a.m.–6 p.m.</td></tr>
+            <tr><th scope="row">Saturday–Sunday</th><td>8 a.m.–4 p.m.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+
+        <h3>Find us</h3>
+        <address style="font-style:normal">
+          Cedar &amp; Crumb (sample location)<br>
+          100 Sample Lane<br>
+          Toronto, Ontario
+        </address>
+        <p class="note">Fictional address for demonstration.</p>
+      </div>
+      <div class="card">
+        <h3>Contact (sample)</h3>
+        <p>Phone: <a href="tel:+14165550142">416-555-0142</a></p>
+        <p>Email: <a href="mailto:hello@cedarcrumb.example">hello@cedarcrumb.example</a></p>
+        <p class="note">Sample contact details for this demo only.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu" aria-labelledby="menu-h">
+    <h2 id="menu-h">Menu</h2>
+    <p class="note">All prices are in Canadian dollars (CAD).</p>
+    <ul class="menu">
+      <li><h3>Butter croissant</h3><span>Flaky, golden and baked fresh each morning.</span><span class="price">$3.75 CAD</span></li>
+      <li><h3>Maple cinnamon bun</h3><span>Soft, warm and glazed with maple.</span><span class="price">$5.25 CAD</span></li>
+      <li><h3>Lemon loaf slice</h3><span>Bright and tangy with a sweet glaze.</span><span class="price">$4.50 CAD</span></li>
+      <li><h3>Oat latte</h3><span>Espresso with steamed oat milk.</span><span class="price">$4.75 CAD</span></li>
+    </ul>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Frequently Asked Questions</h2>
+    <details>
+      <summary>Do you have Wi-Fi?</summary>
+
+      <p>Yes. Free Wi-Fi is available for customers during opening hours. Ask at the counter for the network name and password (sample answer for this demo).</p>
+    </details>
+    <details>
+      <summary>Do you have oat milk?</summary>
+      <p>Yes, oat milk is available. Our oat latte is made with it, and you can ask for oat milk in other drinks too.</p>
+    </details>
+    <details>
+      <summary>What about allergens?</summary>
+      <p>Our baked goods are made on shared equipment, so cross-contact with common allergens (such as wheat, milk, eggs, nuts and soy) is possible. If you have an allergy, please talk to our staff in person or by phone to confirm ingredients before you order.</p>
+    </details>
+    <details>
+      <summary>How do mobile orders work?</summary>
+      <p>In this demo, you place a mobile order ahead of time and pick it up at the counter at 100 Sample Lane during opening hours. Give your name or order number to our staff. Most orders are ready in about 10 minutes (sample policy).</p>
+    </details>
+    <details>
+      <summary>Can I get a refund?</summary>
+      <p>If your order was wrong, missing an item or not up to standard, let us know the same day if you can. Use the form below or contact us. We will offer a replacement or a refund to your original payment method (sample policy for this demo).</p>
+    </details>
+  </section>
+
+  <section id="report" aria-labelledby="report-h">
+    <h2 id="report-h">Report an Order Problem</h2>
+    <p class="note"><strong>Demo only:</strong> use sample details only. The form shows a confirmation on this page and does not send or store data.</p>
+    <form id="problem-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="f-type">What went wrong?</label>
+          <select id="f-type" name="type" aria-describedby="e-type" required>
+            <option value="">Choose one…</option>
+            <option>Wrong item</option>
+            <option>Missing item</option>
+            <option>Quality problem</option>
+            <option>Charged incorrectly</option>
+            <option>Other</option>
+          </select>
+          <p class="err" id="e-type"></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-desc">Describe a sample issue</label>
+        <textarea id="f-desc" name="desc" maxlength="300" aria-describedby="e-desc" required></textarea>
+        <p class="err" id="e-desc"></p>
+      </div>
+      <button class="btn" type="submit">Submit (demo)</button>
+    </form>
+    <div id="form-status" class="confirm" role="status" tabindex="-1"></div>
+  </section>
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><strong>Cedar &amp; Crumb</strong>: a fictional bakery for demonstration.</p>
+    <p>100 Sample Lane, Toronto (sample) · <a href="tel:+14165550142">416-555-0142</a> · <a href="mailto:hello@cedarcrumb.example">hello@cedarcrumb.example</a></p>
+  </div>
+</footer>
+
+<!-- Help chat -->
+<button id="chat-toggle" class="btn" type="button" aria-expanded="false" aria-controls="chat-panel">💬 Help chat</button>
+<section id="chat-panel" aria-labelledby="chat-title" hidden>
+  <div class="chat-head">
+    <h2 id="chat-title">Help chat</h2>
+    <button type="button" id="chat-close" aria-label="Close help chat">Close</button>
+  </div>
+  <p class="chat-disclaimer"><strong>Automated demo:</strong> this is a keyword-based bot, not a person. It can make mistakes.</p>
+  <div id="chat-log" role="log" aria-live="polite" aria-label="Chat messages" tabindex="0"></div>
+  <div class="chips" role="group" aria-label="Suggested questions">
+    <button type="button" data-q="Do you have oat milk?">Oat milk?</button>
+    <button type="button" data-q="What are your hours?">Hours</button>
+    <button type="button" data-q="What are your prices?">Prices</button>
+    <button type="button" data-q="How does pickup work?">Pickup</button>
+    <button type="button" data-q="Can I get a refund?">Refunds</button>
+    <button type="button" data-q="I have an allergy">Allergens</button>
+  </div>
+  <form class="chat-form" id="chat-form">
+    <label for="chat-input" class="sr" style="position:absolute;left:-999px">Type your question</label>
+    <input id="chat-input" type="text" maxlength="200" placeholder="Type your question…" autocomplete="off">
+    <button type="submit">Send</button>
+  </form>
+  <p class="person">
+    <strong>Talk to a person</strong>
+    Phone: <a href="tel:+14165550142">416-555-0142</a><br>
+
+    Email: <a href="mailto:hello@cedarcrumb.example">hello@cedarcrumb.example</a><br>
+    <span class="note">(sample contact details)</span>
+  </p>
+</section>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Report form (local only; nothing sent or stored) ---------- */
+  var form = document.getElementById("problem-form");
+  var status = document.getElementById("form-status");
+  var rules = [
+    {id:"f-type", err:"e-type", msg:"Please choose what went wrong."},
+    {id:"f-desc", err:"e-desc", msg:"Please tell us what happened."}
+  ];
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var firstBad = null;
+    rules.forEach(function(r){
+      var el = document.getElementById(r.id), box = document.getElementById(r.err);
+      var v = el.value.trim();
+      var ok = v && (!r.test || r.test(v));
+      el.setAttribute("aria-invalid", ok ? "false" : "true");
+      box.textContent = ok ? "" : r.msg;
+      if(!ok && !firstBad) firstBad = el;
+    });
+    if(firstBad){
+      status.textContent = "";
+      firstBad.focus();
+
+      return;
+    }
+    var type = document.getElementById("f-type").value;
+    status.textContent = "Thanks for trying the demo. Your example report (" + type.toLowerCase() + ") was not sent or stored.";
+    form.reset();
+    rules.forEach(function(r){document.getElementById(r.id).removeAttribute("aria-invalid");});
+    status.focus();
+  });
+
+  /* ---------- Help chat (keyword-based demo) ---------- */
+  var toggle = document.getElementById("chat-toggle");
+  var panel = document.getElementById("chat-panel");
+  var closeBtn = document.getElementById("chat-close");
+  var log = document.getElementById("chat-log");
+  var input = document.getElementById("chat-input");
+  var chatForm = document.getElementById("chat-form");
+  var started = false;
+
+  var MENU = [
+    {name:"Butter croissant", price:3.75, keys:["croissant"]},
+    {name:"Maple cinnamon bun", price:5.25, keys:["cinnamon","bun"]},
+    {name:"Lemon loaf slice", price:4.50, keys:["lemon","loaf"]},
+    {name:"Oat latte", price:4.75, keys:["latte","coffee"]}
+  ];
+  var money = function(n){return "$" + n.toFixed(2) + " CAD";};
+  var PERSON = "\n\nYou can also talk to a person: call 416-555-0142 or email hello@cedarcrumb.example (sample details).";
+
+  function any(t, words){
+    for(var i=0;i<words.length;i++){ if(t.indexOf(words[i]) !== -1) return true; }
+
+    return false;
+  }
+
+  function reply(raw){
+    var t = " " + raw.toLowerCase().replace(/[^a-z0-9$ ]+/g," ").replace(/\s+/g," ") + " ";
+
+    if(any(t,[" person"," human"," staff"," someone"," agent"," call "," phone"," email"," speak to"," talk to"," manager"]))
+      return "Of course. You can reach a person at 416-555-0142 or hello@cedarcrumb.example (sample details). They can help with anything I can't.";
+
+    if(any(t,["allerg","gluten","nut "," nuts","peanut","dairy","egg","wheat","soy","celiac","ingredient","vegan","intoleran"]))
+      return "Our baked goods are made on shared equipment, so cross-contact with allergens is possible. Please talk to our staff to confirm ingredients before ordering." + PERSON;
+
+    if(any(t,["price","cost","how much","$","menu","cheap"," pay"])){
+      var hits = MENU.filter(function(m){return any(t, m.keys);});
+      if(any(t,[" oat"]) && !hits.some(function(m){return m.name==="Oat latte";})) hits.push(MENU[3]);
+      if(hits.length){
+        return hits.map(function(m){return m.name + ": " + money(m.price);}).join("\n");
+      }
+      return "Our prices (CAD):\n" + MENU.map(function(m){return m.name + ": " + money(m.price);}).join("\n");
+    }
+
+    if(any(t,[" oat"," milk"," plant based"," non dairy"]))
+      return "Yes, we have oat milk. Our oat latte (" + money(4.75) + ") is made with it, and you can ask for oat milk in other drinks too.";
+
+    if(any(t,["hour","open","close"," when "," time","late","early"]))
+      return "Our hours are:\nMonday–Friday: 7 a.m.–6 p.m.\nSaturday–Sunday: 8 a.m.–4 p.m.\nWe're at 100 Sample Lane, Toronto (sample address).";
+
+    if(any(t,["pickup","pick up","pick-up","mobile","order ahead","collect","ready"]))
+      return "Pickup (sample policy): place your mobile order ahead, then collect it at the counter at 100 Sample Lane during opening hours. Give your name or order number. Orders are usually ready in about 10 minutes.";
+
+    if(any(t,["refund","money back","charged","reimburse","wrong order","missing","replace","problem","complaint"]))
+      return "If something was wrong with your order, we'll offer a replacement or a refund to your original payment method (sample policy). Please use the \"Report an Order Problem\" form on this page, or contact us." + PERSON;
+
+
+    if(any(t,["wifi","wi fi","internet","password"]))
+      return "Yes, free Wi-Fi is available for customers. Ask at the counter for the network name and password.";
+
+    if(any(t,["where","address","location","find you","directions"]))
+      return "We're at 100 Sample Lane, Toronto (fictional demo address).";
+
+    if(any(t,[" hi "," hello "," hey "]))
+      return "Hello! I'm an automated demo bot. Ask me about oat milk, hours, prices, pickup, refunds or allergens.";
+
+    return "Sorry, I don't know the answer to that. I'm a simple keyword-based demo and can only help with oat milk, hours, prices, pickup, refunds and allergens." + PERSON;
+  }
+
+  function add(text, who){
+    var d = document.createElement("div");
+    d.className = "msg " + who;
+    var label = document.createElement("span");
+    label.className = "sr";
+    label.style.cssText = "position:absolute;left:-999px";
+    label.textContent = who === "me" ? "You said: " : "Bot says: ";
+    d.appendChild(label);
+    d.appendChild(document.createTextNode(text));
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function ask(q){
+    q = q.trim();
+    if(!q) return;
+    add(q, "me");
+    add(reply(q), "bot");
+  }
+
+
+  function openChat(){
+    panel.hidden = false;
+    toggle.setAttribute("aria-expanded","true");
+    toggle.textContent = "✕ Close help chat";
+    if(!started){
+      started = true;
+      add("Hi! I'm an automated, keyword-based demo bot, not a person. I can answer questions about oat milk, hours, prices, pickup, refunds and allergens. For anything else, use the \"Talk to a person\" details below.", "bot");
+    }
+    input.focus();
+  }
+  function closeChat(){
+    panel.hidden = true;
+    toggle.setAttribute("aria-expanded","false");
+    toggle.textContent = "💬 Help chat";
+    toggle.focus();
+  }
+
+  toggle.addEventListener("click", function(){ panel.hidden ? openChat() : closeChat(); });
+  closeBtn.addEventListener("click", closeChat);
+  panel.addEventListener("keydown", function(e){ if(e.key === "Escape"){ e.preventDefault(); closeChat(); } });
+  chatForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    ask(input.value);
+    input.value = "";
+    input.focus();
+  });
+  Array.prototype.forEach.call(panel.querySelectorAll(".chips button"), function(b){
+    b.addEventListener("click", function(){ ask(b.getAttribute("data-q")); input.focus(); });
+  });
+})();
+</script>
+
+</body>
+</html>
